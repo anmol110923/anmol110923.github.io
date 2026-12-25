@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DubKaro: regional dubbing for reels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#5b6670,#9aa8ae);--line:light-dark(#dde3e6,#24323a);--zone:light-dark(#eef6f6,#13211f);--acc:#0b5d63;--acc2:light-dark(#0b5d63,#5fc4c9);--hot:#e0531f;--ok:light-dark(#137a3a,#5ed38a);--bad:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+header{background:var(--acc);color:#fff;padding:28px 16px}
+header .in{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;opacity:.85;max-width:60ch}
+main{max-width:1180px;margin:auto;padding:20px 16px 60px;display:grid;gap:20px}
+section{border:1px solid var(--line);border-radius:14px;padding:18px}
+section>h2{font-size:22px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-size:15px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+input,select,textarea,button{font:inherit;font-size:16px}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;min-height:44px}
+button{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--acc2);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;gap:6px;align-items:center;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);cursor:pointer;min-height:44px}
+.chips input{width:18px;height:18px;accent-color:var(--acc)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;background:var(--zone);cursor:pointer}
+.drop.on{border-color:var(--acc2)}
+video{width:100%;max-height:420px;border-radius:12px;background:#000}
+.stage{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.log{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--zone);border-radius:10px;padding:10px 12px;max-height:180px;overflow:auto;white-space:pre-wrap}
+.log .e{color:var(--bad)}.log .o{color:var(--ok)}
+.bar{height:8px;background:var(--zone);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--hot);transition:width .3s}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top;text-align:start}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td.t{white-space:nowrap;width:1%}
+td.t input{width:72px;padding:6px}
+td textarea{min-width:200px;padding:6px 8px}
+.out{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.card h3{font-size:20px}
+.card a{color:var(--acc2);font-weight:600}
+pre{background:var(--zone);padding:10px;border-radius:8px;font-size:13px;overflow-x:auto;margin:0}
+.note{background:var(--zone);border-radius:12px;padding:14px 16px;font-size:15px}
+.note b{color:var(--acc2)}
+.mut{color:var(--mut);font-size:14px}
+details summary{cursor:pointer;color:var(--acc2);font-weight:600;min-height:32px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <div><h1>DubKaro</h1><p>Hindi reel in, Tamil, Telugu and Bengali reels out. Your own Gemini key, everything else runs in your browser.</p></div>
+ <p class="mut" style="color:#fff;opacity:.8">Prototype · v0.1</p>
+</div></header>
+
+<main>
+<section>
+ <h2><span class="n">1</span>Keys and models</h2>
+ <div class="grid">
+  <div><label for="key">Gemini API key (saved only in this browser)</label><input id="key" type="password" autocomplete="off" placeholder="AIza..."></div>
+  <div><label for="stt">Transcription by</label><select id="stt"><option value="gemini">Gemini (one key for everything)</option><option value="deepgram">Deepgram (tighter timestamps)</option></select></div>
+  <div id="dgBox" hidden><label for="dgkey">Deepgram API key</label><input id="dgkey" type="password" autocomplete="off"></div>
+ </div>
+ <div class="row" style="margin-top:12px"><button id="loadModels" class="sec">Load my models</button><span class="mut" id="modelMsg">Default model names are filled in. Load to pick from what your key can use.</span></div>
+ <div class="grid" style="margin-top:12px">
+  <div><label for="textModel">Text model (transcribe + translate)</label><input id="textModel" type="text" list="textList" value="gemini-flash-latest"><datalist id="textList"></datalist></div>
+  <div><label for="ttsModel">Voice model (TTS)</label><input id="ttsModel" type="text" list="ttsList" value="gemini-3.8-flash-tts"><datalist id="ttsList"></datalist></div>
+ </div>
+</section>
+
+<section>
+ <h2><span class="n">2</span>Your reel</h2>
+ <div class="stage">
+  <div>
+   <div id="drop" class="drop" tabindex="0" role="button"><b>Drop a video here</b> or tap to pick<br><span class="mut">MP4 or MOV, under about 3 minutes works best</span></div>
+   <input id="file" type="file" accept="video/*,audio/*" hidden>
+   <video id="src" controls playsinline hidden></video>
+  </div>
+  <div class="grid" style="align-content:start">
+   <div><label for="srcLang">Spoken language</label><select id="srcLang"></select></div>
+   <div><label for="voice">Voice</label><select id="voice"></select></div>
+   <div style="grid-column:1/-1"><label>Dub into</label><div class="chips" id="targets"></div></div>
+   <div style="grid-column:1/-1"><label for="style">Delivery style</label><input id="style" type="text" value="energetic, friendly Instagram creator, natural conversational tone"></div>
+   <div><label for="origVol">Keep original audio under the dub: <b id="origVolV">0%</b></label><input id="origVol" type="range" min="0" max="40" value="0" style="width:100%"></div>
+   <div><label for="maxSpeed">Max speed-up to fit timing</label><select id="maxSpeed"><option>1.15</option><option selected>1.3</option><option>1.5</option></select></div>
+   <div class="chips" style="grid-column:1/-1"><label><input type="checkbox" id="smartFit" checked>Re-voice faster lines that run long</label></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2><span class="n">3</span>Run</h2>
+ <div class="row">
+  <button id="runAll" disabled>Dub it</button>
+  <button id="bTrans" class="sec" disabled>1 · Transcribe</button>
+  <button id="bTrl" class="sec" disabled>2 · Translate</button>
+  <button id="bDub" class="sec" disabled>3 · Voice + render</button>
+  <span class="mut">Edit the script between steps if you want.</span>
+ </div>
+ <div class="bar"><i id="prog"></i></div>
+ <div class="log" id="log" aria-live="polite">Pick a video and add your key to start.</div>
+ <div class="scroll" style="margin-top:14px"><table id="script"></table></div>
+</section>
+
+<section>
+ <h2><span class="n">4</span>Dubbed reels</h2>
+ <div class="out" id="out"><p class="mut">Results land here, one card per language.</p></div>
+</section>
+
+<div class="note">
+ <b>About lip-sync.</b> This build changes the voice, not the mouth. Real lip-sync needs a video model on a GPU, which a browser can't run. The usual add-ons are sync.so (lipsync-2 API), HeyGen or Rask video translation, or open-source LatentSync / MuseTalk on a rented GPU. The pipeline here already makes the dubbed audio track those services take as input, so it plugs in as step 4 later.
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LANGS=[
+ {c:'hi',n:'Hindi',s:'Devanagari'},{c:'ta',n:'Tamil',s:'Tamil'},{c:'te',n:'Telugu',s:'Telugu'},{c:'bn',n:'Bengali',s:'Bengali'},
+ {c:'mr',n:'Marathi',s:'Devanagari'},{c:'kn',n:'Kannada',s:'Kannada'},{c:'ml',n:'Malayalam',s:'Malayalam'},{c:'gu',n:'Gujarati',s:'Gujarati'},
+ {c:'pa',n:'Punjabi',s:'Gurmukhi'},{c:'en',n:'English',s:'Latin'}];
+const VOICES=[['Puck','Upbeat'],['Kore','Firm'],['Charon','Informative'],['Fenrir','Excitable'],['Leda','Youthful'],['Aoede','Breezy'],['Achird','Friendly'],['Sadachbia','Lively'],['Sulafat','Warm'],['Zephyr','Bright'],['Orus','Firm'],['Gacrux','Mature'],['Zubenelgenubi','Casual'],['Algenib','Gravelly']];
+const L=c=>LANGS.find(l=>l.c===c);
+const S={file:null,url:null,dur:0,orig:null,a16:null,segs:[],tr:{},res:{},ttsFmt:null};
+const store={get:k=>{try{return localStorage.getItem('dk_'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('dk_'+k,v)}catch(e){}}};
+
+// ---------- UI setup ----------
+$('srcLang').innerHTML=LANGS.map(l=>`<option value="${l.c}">${l.n}</option>`).join('');
+$('voice').innerHTML=VOICES.map(([v,d])=>`<option value="${v}">${v} · ${d}</option>`).join('');
+$('targets').innerHTML=LANGS.filter(l=>l.c!=='hi').map(l=>`<label><input type="checkbox" value="${l.c}" ${['ta','te','bn'].includes(l.c)?'checked':''}>${l.n}</label>`).join('');
+for(const id of ['key','dgkey','textModel','ttsModel','voice','style','stt','maxSpeed']){const v=store.get(id);if(v!=null)$(id).value=v;$(id).addEventListener('change',()=>store.set(id,$(id).value))}
+const syncStt=()=>{$('dgBox').hidden=$('stt').value!=='deepgram'};$('stt').addEventListener('change',syncStt);syncStt();
+$('origVol').addEventListener('input',()=>$('origVolV').textContent=$('origVol').value+'%');
+
+const logEl=$('log');
+function log(msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;if(logEl.dataset.used!=='1'){logEl.textContent='';logEl.dataset.used='1'}logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight}
+const prog=p=>$('prog').style.width=Math.round(p*100)+'%';
+const targets=()=>[...$('targets').querySelectorAll('input:checked')].map(i=>i.value);
+const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=(s%60).toFixed(1);return `${m}:${x.padStart(4,'0')}`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function refreshButtons(busy){
+ const ready=S.file&&$('key').value.trim();
+ $('runAll').disabled=busy||!ready;
+ $('bTrans').disabled=busy||!ready;
+ $('bTrl').disabled=busy||!ready||!S.segs.length;
+ $('bDub').disabled=busy||!ready||!S.segs.length||!targets().some(c=>S.tr[c]);
+}
+$('key').addEventListener('input',()=>refreshButtons());
+$('targets').addEventListener('change',()=>{renderTable();refreshButtons()});
+
+// ---------- file in ----------
+const drop=$('drop');
+drop.onclick=()=>$('file').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
+drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');if(e.dataTransfer.files[0])useFile(e.dataTransfer.files[0])};
+$('file').onchange=e=>{if(e.target.files[0])useFile(e.target.files[0])};
+
+async function useFile(f){
+ S.file=f;S.segs=[];S.tr={};S.res={};renderTable();$('out').innerHTML='<p class="mut">Results land here, one card per language.</p>';
+ if(S.url)URL.revokeObjectURL(S.url);
+ S.url=URL.createObjectURL(f);const v=$('src');v.src=S.url;v.hidden=false;
+ drop.querySelector('b').textContent=f.name;
+ log(`Loaded ${f.name} (${(f.size/1e6).toFixed(1)} MB). Reading audio...`);
+ try{
+  const buf=await f.arrayBuffer();
+  S.orig=await new OfflineAudioContext(2,48000,48000).decodeAudioData(buf);
+  S.dur=S.orig.duration;
+  S.a16=await resample(S.orig,16000,1);
+  log(`Audio ready: ${S.dur.toFixed(1)} s.`,'o');
+ }catch(e){S.orig=null;log('Could not read audio from this file: '+e.message,'e')}
+ refreshButtons();
+}
+
+async function resample(buf,rate,ch){
+ const len=Math.ceil(buf.duration*rate);
+ const oc=new OfflineAudioContext(ch,len,rate);const s=oc.createBufferSource();s.buffer=buf;s.connect(oc.destination);s.start();
+ return oc.startRendering();
+}
+
+// ---------- audio helpers ----------
+function wavBlob(ab){
+ const ch=ab.numberOfChannels,sr=ab.sampleRate,n=ab.length,dv=new DataView(new ArrayBuffer(44+n*ch*2));
+ const ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+ ws(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);ws(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);
+ dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*ch*2,true);
+ const data=[...Array(ch)].map((_,c)=>ab.getChannelData(c));let o=44;
+ for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const x=Math.max(-1,Math.min(1,data[c][i]));dv.setInt16(o,x<0?x*0x8000:x*0x7fff,true);o+=2}
+ return new Blob([dv],{type:'audio/wav'});
+}
+function pcmToWav(bytes,rate){
+ const dv=new DataView(new ArrayBuffer(44));const ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+ ws(0,'RIFF');dv.setUint32(4,36+bytes.length,true);ws(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+ dv.setUint32(24,rate,true);dv.setUint32(28,rate*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,bytes.length,true);
+ const out=new Uint8Array(44+bytes.length);out.set(new Uint8Array(dv.buffer),0);out.set(bytes,44);return out.buffer;
+}
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+const b64Bytes=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---------- Gemini ----------
+const model=id=>$(id).value.trim().replace(/^models\//,'');
+async function gem(m,body,tries=4){
+ for(let a=0;;a++){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('key').value.trim()},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok)return j;
+  const msg=j.error?.message||('HTTP '+r.status);
+  if((r.status===429||r.status>=500)&&a<tries){
+   const m2=/retry in ([\d.]+)s/i.exec(msg);const wait=m2?Math.ceil(+m2[1]*1000)+500:2000*2**a;
+   log(`Gemini busy (${r.status}), waiting ${Math.round(wait/1000)} s...`);await sleep(wait);continue;
+  }
+  const e=new Error(msg);e.status=r.status;throw e;
+ }
+}
+const textOf=j=>(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+function parseJSON(t){
+ t=t.trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+ try{return JSON.parse(t)}catch(e){const a=t.indexOf('['),b=t.lastIndexOf(']');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('Model did not return valid JSON')}
+}
+
+$('loadModels').onclick=async()=>{
+ if(!$('key').value.trim()){$('modelMsg').textContent='Add your Gemini key first.';return}
+ $('modelMsg').textContent='Loading...';
+ try{
+  let all=[],tok='';
+  do{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200'+(tok?'&pageToken='+tok:''),{headers:{'x-goog-api-key':$('key').value.trim()}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);all=all.concat(j.models||[]);tok=j.nextPageToken||''}while(tok);
+  const gen=all.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+  const tts=gen.filter(n=>/tts/i.test(n)),txt=gen.filter(n=>/gemini/i.test(n)&&!/tts|image|live|embed|audio|robotics|computer/i.test(n));
+  $('ttsList').innerHTML=tts.map(n=>`<option value="${esc(n)}">`).join('');
+  $('textList').innerHTML=txt.map(n=>`<option value="${esc(n)}">`).join('');
+  if(tts.length&&!tts.includes(model('ttsModel'))){$('ttsModel').value=tts.find(n=>/flash-tts$/.test(n))||tts.find(n=>/flash/.test(n))||tts[0];store.set('ttsModel',$('ttsModel').value)}
+  if(txt.length&&!txt.includes(model('textModel'))){$('textModel').value=txt.find(n=>n==='gemini-flash-latest')||txt.find(n=>/flash$/.test(n))||txt.find(n=>/flash/.test(n))||txt[0];store.set('textModel',$('textModel').value)}
+  $('modelMsg').textContent=`Found ${txt.length} text and ${tts.length} voice models. Tap a model box to switch.`;
+ }catch(e){$('modelMsg').textContent='Could not list models: '+e.message}
+};
+
+// ---------- step 1: transcribe ----------
+async function transcribe(){
+ if(!S.a16)throw new Error('No audio loaded yet');
+ const src=L($('srcLang').value);
+ log(`Transcribing ${src.n} speech...`);
+ if($('stt').value==='deepgram')S.segs=await dgTranscribe(src);
+ else{
+  const b64=await blobB64(wavBlob(S.a16));
+  const prompt=`Transcribe every word of speech in this ${S.dur.toFixed(1)}-second audio. The speaker talks in ${src.n}${src.c==='hi'?' and may mix in English words (Hinglish)':''}.
+Split it into short phrases of 1.5 to 7 seconds, cutting at natural pauses or sentence ends.
+For each phrase give "start" and "end" in seconds from the start of the audio, accurate to 0.1 s, and "text".
+Write ${src.n} in ${src.s} script; write English words in Latin letters exactly as spoken. Skip music and noises.
+Return only a JSON array like [{"start":0.0,"end":2.4,"text":"..."}].`;
+  const j=await gem(model('textModel'),{contents:[{role:'user',parts:[{inlineData:{mimeType:'audio/wav',data:b64}},{text:prompt}]}],generationConfig:{temperature:0.1,responseMimeType:'application/json'}});
+  const arr=parseJSON(textOf(j));
+  S.segs=arr.map(s=>({start:+s.start||0,end:+s.end||0,text:String(s.text||'').trim()})).filter(s=>s.text);
+ }
+ S.segs.sort((a,b)=>a.start-b.start);
+ for(const s of S.segs){s.start=Math.min(Math.max(0,s.start),S.dur);s.end=Math.min(Math.max(s.end,s.start+0.3),S.dur)}
+ S.tr={};renderTable();
+ log(`Got ${S.segs.length} lines.`,'o');
+}
+async function dgTranscribe(src){
+ const k=$('dgkey').value.trim();if(!k)throw new Error('Add your Deepgram key, or switch transcription to Gemini');
+ const r=await fetch(`https://api.deepgram.com/v1/listen?model=nova-3&language=${src.c==='hi'?'multi':src.c}&smart_format=true&utterances=true&utt_split=0.6`,{method:'POST',headers:{Authorization:'Token '+k,'Content-Type':'audio/wav'},body:wavBlob(S.a16)})
+  .catch(()=>{throw new Error('Deepgram call was blocked by the browser. Switch transcription to Gemini.')});
+ const j=await r.json();if(!r.ok)throw new Error(j.err_msg||j.message||('Deepgram HTTP '+r.status));
+ return (j.results?.utterances||[]).map(u=>({start:u.start,end:u.end,text:u.transcript.trim()})).filter(s=>s.text);
+}
+
+// ---------- step 2: translate ----------
+async function translate(){
+ const src=L($('srcLang').value);readTable();
+ const list=targets().filter(c=>c!==src.c);if(!list.length)throw new Error('Pick at least one language to dub into');
+ const lines=S.segs.map((s,i)=>({id:i,seconds:+(s.end-s.start).toFixed(1),text:s.text}));
+ let done=0;
+ await Promise.all(list.map(async c=>{
+  const t=L(c);
+  const prompt=`You are dubbing an Indian creator's Instagram reel from ${src.n} into ${t.n}.
+Translate each line the way a young native ${t.n} creator would actually say it out loud: casual, warm, spoken ${t.n}, not formal or bookish. Keep English words that ${t.n} speakers normally say in English (brand names, tech words, "like", "subscribe").
+Each line must fit in about the same speaking time as the original ("seconds"), so keep the meaning but make it no longer than the source; shorter is better.
+Write in ${t.s} script. Return only a JSON array of {"id":number,"text":string} with exactly the same ids.
+Lines:
+${JSON.stringify(lines)}`;
+  const j=await gem(model('textModel'),{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.4,responseMimeType:'application/json'}});
+  const arr=parseJSON(textOf(j));const map=new Map(arr.map(o=>[+o.id,String(o.text||'').trim()]));
+  S.tr[c]=S.segs.map((s,i)=>map.get(i)||'');
+  done++;prog(done/list.length*0.2);log(`${t.n} script ready.`,'o');
+ }));
+ renderTable();
+}
+
+// ---------- step 3: voice + mix + render ----------
+async function tts(text,lang,style){
+ const voice=$('voice').value,m=model('ttsModel');
+ const fresh={contents:[{role:'user',parts:[{text,speech_metadata:{style:`${style}, speaking ${lang.n}`}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice}}}};
+ const legacy={contents:[{role:'user',parts:[{text:`Say this in ${lang.n}, ${style}: ${text}`}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}};
+ let j;
+ if(S.ttsFmt!=='legacy'){
+  try{j=await gem(m,fresh);S.ttsFmt='fresh'}
+  catch(e){if(e.status===400&&S.ttsFmt!=='fresh'){if(S.ttsFmt!=='legacy')log('This voice model uses the older request format, switching.');S.ttsFmt='legacy'}else throw e}
+ }
+ if(!j)j=await gem(m,legacy);
+ const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData);
+ if(!part)throw new Error('Voice model returned no audio'+(textOf(j)?': '+textOf(j).slice(0,120):''));
+ let bytes=b64Bytes(part.inlineData.data);const mime=part.inlineData.mimeType||'';
+ const isWav=bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70;
+ const ab=isWav?bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength):pcmToWav(bytes,+(/rate=(\d+)/.exec(mime)?.[1]||24000));
+ return new OfflineAudioContext(1,48000,48000).decodeAudioData(ab);
+}
+async function pool(items,n,fn){let i=0;await Promise.all([...Array(Math.min(n,items.length))].map(async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}}))}
+
+async function dub(){
+ readTable();
+ const src=L($('srcLang').value);const list=targets().filter(c=>c!==src.c&&S.tr[c]);
+ if(!list.length)throw new Error('Translate first');
+ const style=$('style').value.trim()||'natural conversational tone';const maxSp=+$('maxSpeed').value;const smart=$('smartFit').checked;
+ $('out').innerHTML='';
+ for(const [li,c] of list.entries()){
+  const lang=L(c);log(`Voicing ${lang.n} (${S.segs.length} lines)...`);
+  const clips=new Array(S.segs.length);let n=0;
+  await pool(S.segs,2,async(seg,i)=>{
+   const text=S.tr[c][i];if(!text){n++;return}
+   const slot=Math.max(seg.end-seg.start,((S.segs[i+1]?.start??S.dur)-seg.start)-0.05);
+   let buf=await tts(text,lang,style);
+   if(smart&&buf.duration/slot>1.15){
+    const b2=await tts(text,lang,style+', speaking noticeably fast and tight').catch(()=>null);
+    if(b2&&b2.duration<buf.duration)buf=b2;
+   }
+   clips[i]={buf,rate:Math.min(maxSp,Math.max(1,buf.duration/slot)),slot};
+   n++;prog(0.2+0.8*(li+n/S.segs.length*0.6)/list.length);
+  });
+  const over=clips.filter(c=>c&&c.buf.duration/c.rate>c.slot+0.05).length;
+  if(over)log(`${over} ${lang.n} line(s) still run a bit long and overlap the next one. Shorten them in the table and voice again.`);
+  // mix
+  const oc=new OfflineAudioContext(2,Math.ceil(S.dur*48000),48000);
+  const ov=+$('origVol').value/100;
+  if(ov>0){const s=oc.createBufferSource(),g=oc.createGain();s.buffer=S.orig;g.gain.value=ov;s.connect(g).connect(oc.destination);s.start()}
+  clips.forEach((cl,i)=>{if(!cl)return;const s=oc.createBufferSource();s.buffer=cl.buf;s.playbackRate.value=cl.rate;s.connect(oc.destination);s.start(S.segs[i].start)});
+  const mixed=await oc.startRendering();
+  const wav=wavBlob(mixed);
+  log(`Rendering ${lang.n} video in real time (${S.dur.toFixed(0)} s)...`);
+  const card=addCard(c,wav);
+  let vid=null;
+  try{vid=await renderVideo(mixed,card)}catch(e){log(`${lang.n} video render failed (${e.message}). The audio file and ffmpeg command still work.`,'e')}
+  finishCard(card,c,vid);
+  S.res[c]={wav,vid};
+  prog(0.2+0.8*(li+1)/list.length);log(`${lang.n} done.`,'o');
+ }
+}
+
+function pickMime(){
+ for(const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;
+ throw new Error('this browser cannot record video; use Chrome');
+}
+async function renderVideo(audio,card){
+ const mime=pickMime();
+ const v=document.createElement('video');v.src=S.url;v.muted=true;v.playsInline=true;card.querySelector('.slot').replaceChildren(v);
+ await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('video load'))});
+ await v.play();v.pause();v.currentTime=0;await new Promise(r=>{v.onseeked=r});
+ const vs=(v.captureStream||v.mozCaptureStream).call(v);
+ const ac=S.ac||(S.ac=new AudioContext());await ac.resume();
+ const dest=ac.createMediaStreamDestination(),s=ac.createBufferSource();s.buffer=audio;s.connect(dest);
+ const stream=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6,audioBitsPerSecond:192e3});const chunks=[];
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ const done=new Promise(r=>rec.onstop=r);
+ rec.start(500);s.start();await v.play();
+ await new Promise(r=>{v.onended=r;setTimeout(r,(S.dur+3)*1000)});
+ rec.stop();s.stop();await done;
+ return new Blob(chunks,{type:mime.split(';')[0]});
+}
+
+// ---------- output cards ----------
+const base=()=>(S.file?.name||'reel').replace(/\.[^.]+$/,'');
+function srt(c){
+ const p=t=>{const ms=Math.round(t*1000),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(ms%1e3).padStart(3,'0')}`};
+ return S.segs.map((s,i)=>`${i+1}\n${p(s.start)} --> ${p(s.end)}\n${S.tr[c][i]||''}\n`).join('\n');
+}
+function addCard(c,wav){
+ const d=document.createElement('div');d.className='card';d.dataset.c=c;
+ d.innerHTML=`<h3>${esc(L(c).n)}</h3><div class="slot mut">Rendering...</div><div class="links"></div>`;
+ $('out').appendChild(d);d.wav=wav;return d;
+}
+function finishCard(d,c,vid){
+ const b=base(),lang=L(c).n.toLowerCase();
+ const wavName=`${b}_${lang}.wav`,ext=vid?(vid.type.includes('mp4')?'mp4':'webm'):'';
+ const links=[];
+ if(vid){const u=URL.createObjectURL(vid);const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=u;d.querySelector('.slot').replaceChildren(v);links.push(`<a href="${u}" download="${esc(b)}_${lang}.${ext}">Download video (.${ext})</a>`)}
+ else d.querySelector('.slot').textContent='No video preview. Use the audio file below.';
+ links.push(`<a href="${URL.createObjectURL(d.wav)}" download="${esc(wavName)}">Dub audio (.wav)</a>`);
+ links.push(`<a href="${URL.createObjectURL(new Blob([srt(c)],{type:'text/plain'}))}" download="${esc(b)}_${lang}.srt">Subtitles (.srt)</a>`);
+ const cmd=`ffmpeg -i "${S.file?.name||'reel.mp4'}" -i "${wavName}" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "${b}_${lang}.mp4"`;
+ d.querySelector('.links').innerHTML=`<div class="row">${links.join(' · ')}</div>
+ <details><summary>Lossless MP4 with ffmpeg</summary><p class="mut">The in-browser render re-encodes the video. For full quality, download the dub audio and run:</p><pre>${esc(cmd)}</pre><button class="sec copy">Copy command</button></details>`;
+ d.querySelector('.copy').onclick=async e=>{try{await navigator.clipboard.writeText(cmd);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text above to copy'}};
+}
+
+// ---------- script table ----------
+function renderTable(){
+ const t=$('script');const src=L($('srcLang').value);
+ if(!S.segs.length){t.innerHTML='';return}
+ const cols=targets().filter(c=>c!==src.c);
+ t.innerHTML=`<thead><tr><th>Start</th><th>End</th><th>${esc(src.n)}</th>${cols.map(c=>`<th>${esc(L(c).n)}</th>`).join('')}</tr></thead><tbody>${
+  S.segs.map((s,i)=>`<tr><td class="t"><input type="number" step="0.1" data-k="start" data-i="${i}" value="${s.start.toFixed(1)}" aria-label="start ${i+1}"></td><td class="t"><input type="number" step="0.1" data-k="end" data-i="${i}" value="${s.end.toFixed(1)}" aria-label="end ${i+1}"></td><td><textarea rows="2" data-k="text" data-i="${i}">${esc(s.text)}</textarea></td>${
+   cols.map(c=>`<td><textarea rows="2" data-k="tr" data-c="${c}" data-i="${i}" placeholder="${S.tr[c]?'':'not translated yet'}">${esc(S.tr[c]?.[i]||'')}</textarea></td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function readTable(){
+ for(const el of $('script').querySelectorAll('[data-k]')){
+  const i=+el.dataset.i,s=S.segs[i];if(!s)continue;
+  if(el.dataset.k==='start')s.start=+el.value||0;
+  else if(el.dataset.k==='end')s.end=+el.value||0;
+  else if(el.dataset.k==='text')s.text=el.value;
+  else if(el.dataset.k==='tr'&&S.tr[el.dataset.c])S.tr[el.dataset.c][i]=el.value;
+ }
+}
+$('srcLang').addEventListener('change',renderTable);
+
+// ---------- run buttons ----------
+async function run(steps){
+ S.ac=S.ac||new AudioContext();S.ac.resume?.();
+ refreshButtons(true);prog(0);
+ try{for(const f of steps)await f();prog(1)}
+ catch(e){log('Stopped: '+e.message,'e');console.error(e)}
+ refreshButtons(false);
+}
+$('runAll').onclick=()=>run([transcribe,translate,dub]);
+$('bTrans').onclick=()=>run([transcribe]);
+$('bTrl').onclick=()=>run([translate]);
+$('bDub').onclick=()=>run([dub]);
+refreshButtons();
+window.__dk=S;
+}
+</script>
+</body>
+</html>
